@@ -260,7 +260,9 @@ export function SceneCanvas({ className }: SceneCanvasProps) {
         />
         <ChromaticAberration
           ref={chromaRef}
-          offset={[0, 0]}
+          offset={new THREE.Vector2(0, 0)}
+          radialModulation={false}
+          modulationOffset={0}
         />
       </EffectComposer>
     </Canvas>
