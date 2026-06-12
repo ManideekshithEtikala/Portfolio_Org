@@ -1,0 +1,213 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ============================================================
+   GLOBAL CSS — Cyberpunk HUD Portfolio
+   Manideekshith Etikala · 2026
+   ============================================================ */
+
+/* Google Fonts are loaded via index.html */
+
+/* CSS Custom Properties */
+:root {
+  --cyber-cyan: #2bcc16;
+  --cyber-blue: #166534;
+  --cyber-red: #ef4444;
+  --cyber-green: #2bcc16;
+  --cyber-yellow: #86efac;
+  --cyber-purple: #15803d;
+  --cyber-dark: #000000;
+  --cyber-darker: #020402;
+  --cyber-slate: #040704;
+  --cyber-card: #020402;
+  --cyber-border: rgba(43, 204, 22, 0.25);
+}
+
+/* Base styles */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: 5rem;
+}
+
+body {
+  font-family: 'Inter', system-ui, -apple-system, sans-serif;
+  background-color: var(--cyber-dark);
+  color: #e2e8f0;
+  line-height: 1.6;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: var(--cyber-darker);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--cyber-blue);
+  border-radius: 2px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: var(--cyber-cyan);
+}
+
+/* Selection */
+::selection {
+  background: rgba(43, 204, 22, 0.2);
+  color: var(--cyber-cyan);
+}
+
+/* Typography utilities */
+.font-display {
+  font-family: 'Orbitron', 'Inter', sans-serif;
+}
+
+.font-mono {
+  font-family: 'JetBrains Mono', 'Fira Code', monospace;
+}
+
+/* Neon text glow effects */
+.text-neon-cyan {
+  color: var(--cyber-cyan);
+  text-shadow: 0 0 10px var(--cyber-cyan), 0 0 20px var(--cyber-cyan), 0 0 40px var(--cyber-cyan);
+}
+
+.text-neon-blue {
+  color: var(--cyber-blue);
+  text-shadow: 0 0 10px var(--cyber-blue), 0 0 20px var(--cyber-blue);
+}
+
+/* Glass panel base */
+.glass {
+  background: rgba(0, 0, 0, 0.8);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(43, 204, 22, 0.2);
+}
+
+/* Neon border glow */
+.border-neon {
+  border-color: rgba(43, 204, 22, 0.45);
+  box-shadow: 0 0 15px rgba(43, 204, 22, 0.25), inset 0 0 15px rgba(43, 204, 22, 0.15);
+}
+
+/* Scanline animation */
+@keyframes scanline {
+  0% { transform: translateY(-100%); }
+  100% { transform: translateY(100vh); }
+}
+
+/* Float animation */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-12px); }
+}
+
+/* Glow pulse */
+@keyframes glow-pulse {
+  0%, 100% { box-shadow: 0 0 5px var(--cyber-cyan), 0 0 10px var(--cyber-cyan); }
+  50% { box-shadow: 0 0 15px var(--cyber-cyan), 0 0 30px var(--cyber-cyan), 0 0 50px var(--cyber-cyan); }
+}
+
+/* Data stream */
+@keyframes data-stream {
+  0% { background-position: 0% 0%; }
+  100% { background-position: 0% 200%; }
+}
+
+/* HUD corner bracket pseudo elements */
+.hud-corners {
+  position: relative;
+}
+.hud-corners::before,
+.hud-corners::after {
+  content: '';
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  border-color: var(--cyber-cyan);
+  border-style: solid;
+  opacity: 0.5;
+}
+.hud-corners::before {
+  top: 0; left: 0;
+  border-width: 2px 0 0 2px;
+  border-radius: 2px 0 0 0;
+}
+.hud-corners::after {
+  bottom: 0; right: 0;
+  border-width: 0 2px 2px 0;
+  border-radius: 0 0 2px 0;
+}
+
+/* Responsive canvas container */
+.canvas-container {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Mobile: reduce canvas opacity */
+@media (max-width: 768px) {
+  .canvas-container {
+    opacity: 0.6;
+  }
+}
+
+/* Focus styles for accessibility */
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--cyber-cyan);
+  outline-offset: 2px;
+}
+
+/* Prevent FOUC on canvas */
+canvas {
+  display: block;
+}
+
+/* Utility: neon box shadow */
+.shadow-neon-cyan {
+  box-shadow: 0 0 20px rgba(43, 204, 22, 0.35), 0 0 40px rgba(43, 204, 22, 0.15);
+}
+
+.shadow-neon-blue {
+  box-shadow: 0 0 20px rgba(43, 204, 22, 0.25), 0 0 40px rgba(43, 204, 22, 0.1);
+}
+
+/* Tailwind layer components */
+@layer components {
+  .section-header {
+    @apply text-center mb-16;
+  }
+
+  .section-label {
+    @apply text-xs font-mono tracking-widest text-cyan-500/60 uppercase;
+  }
+
+  .section-title {
+    @apply text-3xl sm:text-4xl font-display font-bold text-white mb-4;
+  }
+
+  .cyber-input {
+    @apply w-full bg-black/40 border border-gray-700 rounded-lg px-4 py-3 text-sm font-mono text-gray-200
+    placeholder-gray-600 focus:outline-none focus:border-cyan-500/60 focus:ring-1 focus:ring-cyan-500/30
+    transition-all duration-200;
+  }
+}
