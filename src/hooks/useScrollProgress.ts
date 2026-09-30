@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import Lenis from 'lenis';
 import { useStore } from '../store/useStore';
 
 export type SectionName =
@@ -7,17 +8,15 @@ export type SectionName =
   | 'experience'
   | 'projects'
   | 'farewell'
-  | 'resume'
   | 'contact';
 
 const SECTION_THRESHOLDS: Record<SectionName, [number, number]> = {
   hero:       [0.00, 0.12],
   intro:      [0.12, 0.28],
-  experience: [0.28, 0.48],
-  projects:   [0.48, 0.68],
-  farewell:   [0.68, 0.78],
-  resume:     [0.78, 0.90],
-  contact:    [0.90, 1.00],
+  experience: [0.28, 0.50],
+  projects:   [0.50, 0.72],
+  farewell:   [0.72, 0.88],
+  contact:    [0.88, 1.01],
 };
 
 function getActiveSection(progress: number): SectionName {
@@ -40,50 +39,52 @@ function getActiveSection(progress: number): SectionName {
 export function useScrollProgress() {
   const setScrollProgress = useStore((s) => s.setScrollProgress);
   const setActiveSection = useStore((s) => s.setActiveSection);
-  const scrollProgress = useStore((s) => s.scrollProgress);
-  const activeSection = useStore((s) => s.activeSection);
 
   const rafRef = useRef<number | null>(null);
   const lastScrollY = useRef(0);
 
   useEffect(() => {
+    const update = () => {
+      const scrollTop = window.scrollY;
+      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+
+      // Guard against zero-height pages
+      if (docHeight <= 0) return;
+
+      const progress = Math.min(Math.max(scrollTop / docHeight, 0), 1);
+      setScrollProgress(progress);
+      setActiveSection(getActiveSection(progress));
+    };
+
     const handleScroll = () => {
-      // Cancel any pending frame to coalesce rapid scroll events
+      // Coalesce rapid scroll events into one update per frame
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
       }
-
       rafRef.current = requestAnimationFrame(() => {
-        const scrollTop = window.scrollY;
-        const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-
-        // Guard against zero-height pages
-        if (docHeight <= 0) return;
-
-        // Skip if scroll didn't change significantly (< 1px)
-        if (Math.abs(scrollTop - lastScrollY.current) < 1) return;
-        lastScrollY.current = scrollTop;
-
-        const progress = Math.min(Math.max(scrollTop / docHeight, 0), 1);
-        const section = getActiveSection(progress);
-
-        setScrollProgress(progress);
-        setActiveSection(section);
+        rafRef.current = null;
+        update();
       });
     };
 
-    // Set initial values
-    handleScroll();
+    // Set initial values once fonts/layout settle
+    update();
+    const settleTimer = setTimeout(update, 400);
 
+    // Listen to both native scroll and Lenis' own scroll event
     window.addEventListener('scroll', handleScroll, { passive: true });
+    const lenis = (window as any).__lenis as Lenis | undefined;
+    lenis?.on('scroll', handleScroll);
 
     return () => {
       window.removeEventListener('scroll', handleScroll);
+      lenis?.off('scroll', handleScroll);
+      clearTimeout(settleTimer);
       if (rafRef.current !== null) {
         cancelAnimationFrame(rafRef.current);
       }
     };
   }, [setScrollProgress, setActiveSection]);
 
-  return { scrollProgress, activeSection: activeSection as SectionName };
+  return { scrollProgress: useStore.getState().scrollProgress, activeSection: useStore.getState().activeSection };
 }

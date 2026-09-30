@@ -1,7 +1,8 @@
-import React from 'react';
+import React, { useEffect, useRef } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { useStore } from '../../store/useStore';
-import { motion } from 'framer-motion';
 import { sounds } from '../../lib/sounds';
+import { scrollToSection } from '../../App';
 
 const SECTIONS = [
   { id: 'hero', label: '01. HERO' },
@@ -9,18 +10,34 @@ const SECTIONS = [
   { id: 'experience', label: '03. CHRONO' },
   { id: 'projects', label: '04. WORK' },
   { id: 'farewell', label: '05. ECHO' },
-  { id: 'resume', label: '06. DOCS' },
-  { id: 'contact', label: '07. COMMS' },
+  { id: 'contact', label: '06. COMMS' },
 ];
 
 export function HudOverlay() {
   const activeSection = useStore((s) => s.activeSection);
-  const scrollProgress = useStore((s) => s.scrollProgress);
+
+  // Scroll % updates ~60×/sec — write it straight to the DOM node instead of
+  // re-rendering the whole HUD on every scroll frame
+  const scrollValueRef = useRef<HTMLSpanElement>(null);
+  useEffect(() => {
+    let raf: number;
+    const tick = () => {
+      if (scrollValueRef.current) {
+        scrollValueRef.current.textContent = `${Math.round(useStore.getState().scrollProgress * 100)}%`;
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, []);
 
   const handleNavClick = (id: string) => {
     sounds.playClick();
-    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+    scrollToSection(id);
   };
+
+  // Room alert: shows while the 3D room runs a server-request animation
+  const serverRequest = useStore((s) => s.serverRequest);
 
   return (
     <>
@@ -34,21 +51,48 @@ export function HudOverlay() {
           </span>
         </div>
 
-        {/* Center: Dynamic Status Indicator */}
-        <div className="hidden md:flex items-center space-x-2 border border-green-500/20 bg-green-950/10 px-3 py-1 rounded-full backdrop-blur-md">
-          <span className="relative flex h-1.5 w-1.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-green-500"></span>
-          </span>
-          <span className="font-mono text-[8px] text-green-300 tracking-[0.2em] uppercase">
-            Orchestrator Swarm Online
-          </span>
-        </div>
+        {/* Center: Dynamic Status Indicator / room alert */}
+        <AnimatePresence>
+          {serverRequest ? (
+            <motion.div
+              key="alert"
+              initial={{ opacity: 0, y: -12, scale: 0.95 }}
+              animate={{ opacity: 1, y: 0, scale: 1 }}
+              exit={{ opacity: 0, y: -8, scale: 0.95 }}
+              transition={{ duration: 0.25 }}
+              className="flex items-center space-x-2 border border-amber-400/40 bg-amber-500/10 px-3 py-1 rounded-full backdrop-blur-md shadow-[0_0_18px_rgba(255,209,102,0.25)]"
+            >
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-amber-400"></span>
+              </span>
+              <span className="font-mono text-[8px] text-amber-300 tracking-[0.2em] uppercase animate-pulse">
+                Requesting server: {serverRequest.projectTitle.slice(0, 28)}
+              </span>
+            </motion.div>
+          ) : (
+            <motion.div
+              key="idle"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              className="hidden md:flex items-center space-x-2 border border-green-500/20 bg-green-950/10 px-3 py-1 rounded-full backdrop-blur-md"
+            >
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-green-500"></span>
+              </span>
+              <span className="font-mono text-[8px] text-green-300 tracking-[0.2em] uppercase">
+                Orchestrator Swarm Online
+              </span>
+            </motion.div>
+          )}
+        </AnimatePresence>
 
         {/* Right: Technical Metadata */}
         <div className="font-mono text-[8px] text-white/40 tracking-wider text-right uppercase">
           <div>LAT: 37.7749 // LNG: -122.4194</div>
-          <div className="text-green-400/50">SCROLL: {Math.round(scrollProgress * 100)}%</div>
+          <div className="text-green-400/50">SCROLL: <span ref={scrollValueRef}>0%</span></div>
         </div>
       </div>
 

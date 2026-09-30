@@ -64,20 +64,20 @@ export default function ParticleField() {
       positions[i * 3 + 1] = p.y;
       positions[i * 3 + 2] = p.z;
 
-      // Color scheme: Vibrant Neon Blue, Hot Pink, and Pure White RGB dots
+      // Hacker palette: neon green / mint / white data motes
       const rand = Math.random();
-      if (rand < 0.4) {
-        // Neon Blue
-        colors[i * 3]     = 0.0;
-        colors[i * 3 + 1] = 0.65;
-        colors[i * 3 + 2] = 1.0;
-      } else if (rand < 0.75) {
-        // Hot Pink / Magenta
-        colors[i * 3]     = 1.0;
-        colors[i * 3 + 1] = 0.1;
-        colors[i * 3 + 2] = 0.65;
+      if (rand < 0.55) {
+        // Hacker green
+        colors[i * 3]     = 0.17;
+        colors[i * 3 + 1] = 0.8;
+        colors[i * 3 + 2] = 0.09;
+      } else if (rand < 0.85) {
+        // Bright mint
+        colors[i * 3]     = 0.4;
+        colors[i * 3 + 1] = 1.0;
+        colors[i * 3 + 2] = 0.45;
       } else {
-        // Bright White
+        // Pure white spark
         colors[i * 3]     = 1.0;
         colors[i * 3 + 1] = 1.0;
         colors[i * 3 + 2] = 1.0;

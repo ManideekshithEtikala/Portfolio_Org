@@ -2,14 +2,15 @@ import { motion } from 'framer-motion';
 import { NeonButton } from '../ui/NeonButton';
 import { sounds } from '../../lib/sounds';
 import Shuffle from '../ui/Shuffle';
+import { scrollToSection } from '../../App';
 
 export function FarewellSection() {
   const handleProjectsScroll = () => {
-    document.getElementById('projects')?.scrollIntoView({ behavior: 'smooth' });
+    scrollToSection('projects');
   };
 
   const handleContactScroll = () => {
-    document.getElementById('contact')?.scrollIntoView({ behavior: 'smooth' });
+    scrollToSection('contact');
   };
 
   return (

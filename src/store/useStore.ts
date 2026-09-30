@@ -1,16 +1,8 @@
 import { create } from 'zustand';
 import { subscribeWithSelector } from 'zustand/middleware';
 
-type ManideekshithAnimation = 'greeting' | 'idle' | 'walking' | 'sitting' | 'typing' | 'farewell';
-
-interface CameraTarget {
-  x: number;
-  y: number;
-  z: number;
-}
-
 interface PortfolioStore {
-  // Scroll state
+  // Scroll state (0 → 1 across the whole page)
   scrollProgress: number;
   activeSection: string;
 
@@ -18,15 +10,13 @@ interface PortfolioStore {
   isLoading: boolean;
   loadingProgress: number;
 
-  // Mouse state (normalized -1 to 1)
+  // Mouse state, normalized to [-1, 1] with center at (0, 0)
   mouseX: number;
   mouseY: number;
 
-  // Manideekshith character state
-  manideekshithAnimation: ManideekshithAnimation;
-
-  // Camera target
-  cameraTarget: CameraTarget;
+  // Server-request animation: set when the user clicks a project card.
+  // increments per activation so repeated clicks on the same project retrigger.
+  serverRequest: { projectId: string; projectTitle: string; seq: number } | null;
 
   // Actions
   setScrollProgress: (v: number) => void;
@@ -34,30 +24,30 @@ interface PortfolioStore {
   setLoading: (v: boolean) => void;
   setLoadingProgress: (v: number) => void;
   setMouse: (x: number, y: number) => void;
-  setManideekshithAnimation: (a: ManideekshithAnimation) => void;
-  setCameraTarget: (t: CameraTarget) => void;
+  setServerRequest: (projectId: string, projectTitle: string) => void;
+  clearServerRequest: () => void;
 }
 
 export const useStore = create<PortfolioStore>()(
   subscribeWithSelector((set) => ({
-    // Initial state
     scrollProgress: 0,
     activeSection: 'hero',
     isLoading: true,
     loadingProgress: 0,
     mouseX: 0,
     mouseY: 0,
-    manideekshithAnimation: 'greeting',
-    cameraTarget: { x: 0, y: 0, z: 5 },
+    serverRequest: null,
 
-    // Actions
     setScrollProgress: (v: number) => set({ scrollProgress: v }),
     setActiveSection: (s: string) => set({ activeSection: s }),
     setLoading: (v: boolean) => set({ isLoading: v }),
     setLoadingProgress: (v: number) => set({ loadingProgress: v }),
     setMouse: (x: number, y: number) => set({ mouseX: x, mouseY: y }),
-    setManideekshithAnimation: (a: ManideekshithAnimation) => set({ manideekshithAnimation: a }),
-    setCameraTarget: (t: CameraTarget) => set({ cameraTarget: t }),
+    setServerRequest: (projectId: string, projectTitle: string) =>
+      set((s) => ({
+        serverRequest: { projectId, projectTitle, seq: (s.serverRequest?.seq ?? 0) + 1 },
+      })),
+    clearServerRequest: () => set({ serverRequest: null }),
   }))
 );
 
@@ -68,5 +58,3 @@ export const useIsLoading = () => useStore((s) => s.isLoading);
 export const useLoadingProgress = () => useStore((s) => s.loadingProgress);
 export const useMousePosition = () =>
   useStore((s) => ({ mouseX: s.mouseX, mouseY: s.mouseY }));
-export const useManideekshithAnimation = () => useStore((s) => s.manideekshithAnimation);
-export const useCameraTarget = () => useStore((s) => s.cameraTarget);

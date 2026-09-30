@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useCallback } from 'react';
 import Lenis from 'lenis';
 import { useProgress } from '@react-three/drei';
 import { useStore } from './store/useStore';
@@ -8,7 +8,6 @@ import { useMouseParallax } from './hooks/useMouseParallax';
 import { SceneCanvas } from './components/three/SceneCanvas';
 import { HudOverlay } from './components/ui/HudOverlay';
 import { PixelBlast } from './components/ui/PixelBlast';
-import { sounds } from './lib/sounds';
 
 // Sections
 import HeroSection from './components/sections/HeroSection';
@@ -16,8 +15,23 @@ import IntroSection from './components/sections/IntroSection';
 import WorkExperienceSection from './components/sections/WorkExperienceSection';
 import ProjectsSection from './components/sections/ProjectsSection';
 import FarewellSection from './components/sections/FarewellSection';
-import ResumeSection from './components/sections/ResumeSection';
 import ContactSection from './components/sections/ContactSection';
+
+/**
+ * Smoothly scrolls to a section by id, routing through Lenis when available.
+ * Falls back to native scrollIntoView so nav still works during load.
+ */
+export function scrollToSection(id: string) {
+  const el = document.getElementById(id);
+  if (!el) return;
+
+  const lenis = (window as any).__lenis as Lenis | undefined;
+  if (lenis) {
+    lenis.scrollTo(el, { offset: 0, duration: 1.6, easing: (t: number) => 1 - Math.pow(1 - t, 4) });
+  } else {
+    el.scrollIntoView({ behavior: 'smooth' });
+  }
+}
 
 export default function App() {
   const isLoading = useStore((s) => s.isLoading);
@@ -29,57 +43,29 @@ export default function App() {
   useScrollProgress();
   useMouseParallax();
 
-  // Play sound on section transition
-  useEffect(() => {
-    const unsubscribe = useStore.subscribe(
-      (s) => s.activeSection,
-      (active, prev) => {
-        if (active !== prev) {
-          sounds.playTransition();
-        }
-      }
-    );
-    return () => unsubscribe();
-  }, []);
+  // Lenis smooth scroll is now owned by <SceneCanvas> (LenisLoop) and driven
+  // by the canvas' single rAF loop — no competing animation loops, no jank.
 
   // Get real Three.js asset loading progress
-  const { active, progress, loaded, total } = useProgress();
+  const { progress } = useProgress();
 
-  // Initialize Lenis smooth scroll
+  // Drive loading screen progress from real asset loading
   useEffect(() => {
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), // smooth exponential out
-      gestureOrientation: 'vertical',
-    });
+    setLoadingProgress(Math.round(progress));
+  }, [progress, setLoadingProgress]);
 
-    function raf(time: number) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-
-    requestAnimationFrame(raf);
-
-    return () => {
-      lenis.destroy();
-    };
-  }, []);
-
-  // Update loading progress based on asset load status
+  // Safety net: if assets stall (cached, blocked, or already loaded before mount),
+  // still enable the ENTER button after a short grace period.
   useEffect(() => {
-    if (total > 0) {
-      const roundedProgress = Math.round((loaded / total) * 100);
-      setLoadingProgress(roundedProgress);
-    } else {
-      // Keep loader active and at 0% while assets register
-      setLoadingProgress(0);
-      setLoading(true);
+    if (progress === 0) {
+      const t = setTimeout(() => setLoadingProgress(100), 4000);
+      return () => clearTimeout(t);
     }
-  }, [loaded, total, setLoading, setLoadingProgress]);
+  }, [progress, setLoadingProgress]);
 
-  const handleLoadComplete = () => {
+  const handleLoadComplete = useCallback(() => {
     setLoading(false);
-  };
+  }, [setLoading]);
 
   return (
     <>
@@ -131,7 +117,6 @@ export default function App() {
             <WorkExperienceSection />
             <ProjectsSection />
             <FarewellSection />
-            <ResumeSection />
             <ContactSection />
           </div>
         </main>
@@ -139,7 +124,3 @@ export default function App() {
     </>
   );
 }
-
-/**
- * AppShell is now fully merged into App for clean initialization and Lenis binding.
- */

@@ -1,19 +1,17 @@
 import { useEffect, useRef } from 'react';
 import { useStore } from '../store/useStore';
 
-const LERP_FACTOR = 0.05;
+const SMOOTHING_HALF_LIFE = 0.09; // seconds — lower = snappier, higher = floatier
 
 /**
  * Tracks mouse position normalized to the range [-1, 1].
- * Applies a smooth lerp toward the target position on each animation frame
- * to create a silky parallax effect.
+ * Applies exponential damping toward the target on each animation frame
+ * (frame-rate independent) for a silky parallax effect.
  *
- * Updates the global Zustand store and also returns current values.
+ * Writes to the store imperatively — no component re-renders per mouse frame.
  */
 export function useMouseParallax() {
   const setMouse = useStore((s) => s.setMouse);
-  const mouseX = useStore((s) => s.mouseX);
-  const mouseY = useStore((s) => s.mouseY);
 
   // Raw target (snaps instantly to cursor)
   const targetX = useRef(0);
@@ -41,15 +39,21 @@ export function useMouseParallax() {
       targetY.current = -((touch.clientY / window.innerHeight) * 2 - 1);
     };
 
-    const animate = () => {
-      // Lerp toward target
-      const dx = targetX.current - currentX.current;
-      const dy = targetY.current - currentY.current;
+    let lastTime = performance.now();
+    const animate = (now: number) => {
+      const delta = Math.min((now - lastTime) / 1000, 0.1);
+      lastTime = now;
 
-      // Only update store if movement is meaningful (avoid excessive re-renders)
-      if (Math.abs(dx) > 0.0001 || Math.abs(dy) > 0.0001) {
-        currentX.current += dx * LERP_FACTOR;
-        currentY.current += dy * LERP_FACTOR;
+      // Exponential damping — identical feel at 30, 60 or 144 fps
+      const a = 1 - Math.pow(0.5, delta / SMOOTHING_HALF_LIFE);
+      currentX.current += (targetX.current - currentX.current) * a;
+      currentY.current += (targetY.current - currentY.current) * a;
+
+      // Skip store writes once we've effectively settled
+      if (
+        Math.abs(targetX.current - currentX.current) > 0.0005 ||
+        Math.abs(targetY.current - currentY.current) > 0.0005
+      ) {
         setMouse(currentX.current, currentY.current);
       }
 
@@ -69,5 +73,5 @@ export function useMouseParallax() {
     };
   }, [setMouse]);
 
-  return { mouseX, mouseY };
+  return { mouseX: currentX.current, mouseY: currentY.current };
 }

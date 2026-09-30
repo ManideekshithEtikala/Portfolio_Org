@@ -30,7 +30,7 @@ export const ContactLinks: React.FC<ContactLinksProps> = ({ layout = 'horizontal
           rel={link.label !== 'Email' ? 'noopener noreferrer' : undefined}
           onMouseEnter={() => sounds.playHover()}
           onClick={() => sounds.playClick()}
-          className="flex items-center space-x-2 font-mono text-sm text-gray-400 hover:text-green-400 hover:translate-x-1 hover:shadow-neon-cyan transition-all duration-300"
+          className="flex items-center space-x-2 font-mono text-sm text-gray-400 hover:text-green-400 hover:translate-x-1 transition-all duration-300"
         >
           <span className="text-lg">{link.emoji}</span>
           <span className="font-bold tracking-wider">{link.label}:</span>

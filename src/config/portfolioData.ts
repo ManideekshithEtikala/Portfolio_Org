@@ -27,41 +27,98 @@ export interface SocialLinks {
   github: string;
 }
 
-export interface EducationInfo {
-  degree: string;
-  school: string;
-  period: string;
-  concentration: string;
-}
-
 export interface PortfolioData {
   name: string;
+  shortName: string;
   title: string;
   tagline: string;
+  introHeadline: string;
   bio: string;
+  focusAreas: FocusArea[];
   email: string;
   phone: string;
   social: SocialLinks;
-  resumeUrl: string;
   skills: string[];
   workExperience: WorkExperience[];
   projects: Project[];
-  education: EducationInfo;
+}
+
+export interface FocusArea {
+  id: string;
+  label: string;
+  title: string;
+  description: string;
+  points: string[];
 }
 
 const portfolioData: PortfolioData = {
   name: 'Manideekshith Etikala',
-  title: 'AI Full-Stack Engineer & LLM Developer',
-  tagline: 'Engineering stateful agent pipelines, production RAG, and AI full-stack applications.',
-  bio: 'I build things at the intersection of LLM engineering and full-stack development—stateful agent pipelines, production RAG systems, and AI tooling that actually ships. What pulls me in isn\'t the hype; it\'s the problem of making language models reliably useful inside real workflows. Graduating June 2026, actively looking for full-time roles in AI engineering or full-stack development.',
+  shortName: 'Mani Deekshith',
+  title: 'AI Engineer — Agentic Systems & Full-Stack',
+  tagline:
+    'I build agentic systems, production RAG pipelines, and full-stack applications that ship to real users.',
+  introHeadline:
+    'I build AI systems that do real work — not demos.',
+  bio:
+    'I design and ship agentic AI systems end-to-end: the agent orchestration, the RAG pipelines behind them, and the full-stack applications that put them in front of real users. My current focus is a multi-agent RAG platform built on top of Darwinbox HR data — agents that interview employees, generate structured job descriptions, and help admins and employees actually understand and improve how they work.',
+
+  focusAreas: [
+    {
+      id: 'agentic',
+      label: 'AGENTS',
+      title: 'Agentic Systems',
+      description:
+        'Stateful, multi-turn agents that hold context, call tools, and finish real workflows.',
+      points: [
+        'LangGraph & LangChain orchestration with checkpointed state',
+        'Adaptive multi-turn interview agents that remember context across sessions',
+        'Tool use, self-evaluation loops, and autonomous task execution',
+      ],
+    },
+    {
+      id: 'fullstack',
+      label: 'APPS',
+      title: 'Full-Stack Applications',
+      description:
+        'The product layer: fast, multi-tenant web apps with auth, roles, and real data.',
+      points: [
+        'Next.js & MERN frontends backed by FastAPI services',
+        'SSO authentication and Role-Based Access Control (Employee / Manager / HR)',
+        'PostgreSQL + Pinecone dual-storage for semantic and relational data',
+      ],
+    },
+    {
+      id: 'jd-agent',
+      label: 'JD AGENT',
+      title: 'JD Agent → Darwinbox',
+      description:
+        'My agent interviews employees and auto-generates structured job descriptions.',
+      points: [
+        'Adaptive AI interviews that adapt follow-ups to each employee and role',
+        'Structured JDs pushed into Darwinbox via its API for performance reviews',
+        '81% lower AI response latency through model routing and token optimization',
+      ],
+    },
+    {
+      id: 'rag-pipeline',
+      label: 'RAG',
+      title: 'Multi-Agent RAG Pipeline',
+      description:
+        'What I am building now: agents that understand people and work — together.',
+      points: [
+        'Multi-agent RAG over Darwinbox KRA / KPI data for admins and employees',
+        'Skill-gap detection and personalized growth insights per employee',
+        'Built to help teams understand themselves and work more efficiently',
+      ],
+    },
+  ],
 
   email: 'manideekshithwork@gmail.com',
   phone: '+91 8790810051',
   social: {
-    linkedin: 'https://linkedin.com/in/Manideeksith-Etikala',
-    github: 'https://github.com/Manideeksith-Etikala',
+    linkedin: 'https://linkedin.com/in/manideekshith-etikala',
+    github: 'https://github.com/ManideekshithEtikala',
   },
-  resumeUrl: '#', // Set to # for dynamic viewing or custom pdf link
 
   skills: [
     'LangChain',
@@ -122,7 +179,7 @@ const portfolioData: PortfolioData = {
       description:
         'Architected an autonomous AI agent from scratch featuring a custom self-evaluation loop and a context-engineered memory pipeline. Engineered a robust hybrid memory system integrating short-term contextual tracking with a RAG pipeline. Implemented native tool-use and file-system integration for autonomous parsing and local file directory handling.',
       tech: ['Python', 'RAG', 'Aiven Cloud', 'Vector Databases', 'LLMs'],
-      githubUrl: 'https://github.com/Manideeksith-Etikala',
+      githubUrl: 'https://github.com/ManideekshithEtikala',
       liveUrl: 'https://nexus-frontend-three-amber.vercel.app/',
       imagePlaceholder: 'nexus',
       featured: true,
@@ -134,7 +191,7 @@ const portfolioData: PortfolioData = {
       description:
         'Solved the problem of HR managers spending 2-3 hours writing a single job description, bringing it down to under 5 minutes. The agent conversationally interviews employees, remembers context across turns, and assembles structured JDs.',
       tech: ['Next.js', 'FastAPI', 'LangChain', 'PostgreSQL', 'Pinecone', 'Vercel', 'Render'],
-      githubUrl: 'https://github.com/Manideeksith-Etikala',
+      githubUrl: 'https://github.com/ManideekshithEtikala',
       liveUrl: 'https://jd.pulsepharma.net',
       imagePlaceholder: 'hr-intel',
       featured: true,
@@ -146,7 +203,7 @@ const portfolioData: PortfolioData = {
       description:
         'Bridged the gap between early-stage founders and investors without requiring messy email chains. Created a platform where entrepreneurs post ideas, investors commit interest, and semi-automated workflows (Calendly + Zapier + custom ChatGPT bot) handle the follow-ups.',
       tech: ['MERN Stack', 'Google Auth', 'Zapier', 'OpenAI API'],
-      githubUrl: 'https://github.com/Manideeksith-Etikala',
+      githubUrl: 'https://github.com/ManideekshithEtikala',
       liveUrl: 'https://raise-requital.vercel.app/',
       imagePlaceholder: 'raise',
       featured: true,
@@ -158,19 +215,12 @@ const portfolioData: PortfolioData = {
       description:
         'A real-time news aggregator that fetches articles via the News API, displays them by user timezone, and supports category filtering. Built over a weekend to master async state management.',
       tech: ['React', 'Async State', 'News API'],
-      githubUrl: 'https://github.com/Manideeksith-Etikala',
+      githubUrl: 'https://github.com/ManideekshithEtikala',
       liveUrl: 'https://news-today-smoky.vercel.app/',
       imagePlaceholder: 'news',
       featured: false,
     },
   ],
-
-  education: {
-    degree: 'Bachelor of Technology in Computer Science',
-    school: 'Padmasree B.V Raju Institute of Technology',
-    period: 'Expected June 2026',
-    concentration: 'Web Technologies, Agentic AI, and Automation Tools',
-  },
 };
 
 export default portfolioData;

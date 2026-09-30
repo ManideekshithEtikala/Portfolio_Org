@@ -2,6 +2,7 @@ import React, { useRef, useState } from 'react';
 import { Project } from '../../config/portfolioData';
 import { NeonButton } from './NeonButton';
 import { sounds } from '../../lib/sounds';
+import { requestServerAnimation } from '../three/HackerRoom';
 
 interface ProjectCardProps {
   project: Project;
@@ -10,6 +11,16 @@ interface ProjectCardProps {
 export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const [tiltStyle, setTiltStyle] = useState('perspective(1000px) rotateX(0deg) rotateY(0deg) scale3d(1, 1, 1)');
+  const [sent, setSent] = useState(false);
+  const sentTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Fire the 3D room's server-request animation + show feedack on the card
+  const triggerRequest = () => {
+    requestServerAnimation(project.id, project.title);
+    setSent(true);
+    if (sentTimer.current) clearTimeout(sentTimer.current);
+    sentTimer.current = setTimeout(() => setSent(false), 2600);
+  };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
     if (!cardRef.current) return;
@@ -40,12 +51,23 @@ export const ProjectCard: React.FC<ProjectCardProps> = ({ project }) => {
       onMouseMove={handleMouseMove}
       onMouseLeave={handleMouseLeave}
       onMouseEnter={() => sounds.playHover()}
+      onClick={triggerRequest}
       style={{
         transform: tiltStyle,
         transition: 'transform 0.15s ease-out, border-color 0.3s ease, box-shadow 0.3s ease',
       }}
-      className="flex flex-col h-full overflow-hidden text-left pointer-events-auto cyber-card-static"
+      className="relative flex flex-col h-full overflow-hidden text-left pointer-events-auto cyber-card-static cursor-pointer"
     >
+      {/* "signal sent" flash when the room's servers are pinged */}
+      <div
+        className={`absolute top-2 right-2 z-10 px-2 py-0.5 rounded font-mono text-[9px] tracking-widest uppercase transition-all duration-300 ${
+          sent
+            ? 'opacity-100 bg-green-500/20 text-green-300 border border-green-400/50'
+            : 'opacity-0 pointer-events-none'
+        }`}
+      >
+        ▲ request sent
+      </div>
       {/* Gradient thumbnail area */}
       <div className="relative w-full h-[140px] bg-gradient-to-br from-green-950/40 to-black flex items-center justify-center p-4 border-b border-green-500/10">
         <div className="text-center">

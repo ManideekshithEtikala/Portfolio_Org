@@ -126,10 +126,29 @@
 }
 
 html {
-  scroll-behavior: smooth;
+  /* Lenis handles smooth scrolling — native smooth-behavior must stay off to avoid double-easing */
+  scroll-behavior: auto;
   -webkit-text-size-adjust: 100%;
   tab-size: 4;
   font-size: 16px;
+}
+
+/* Lenis recommended styles */
+html.lenis,
+html.lenis body {
+  height: auto;
+}
+
+.lenis.lenis-smooth {
+  scroll-behavior: auto !important;
+}
+
+.lenis.lenis-smooth [data-lenis-prevent] {
+  overscroll-behavior: contain;
+}
+
+.lenis.lenis-stopped {
+  overflow: hidden;
 }
 
 body {
@@ -516,6 +535,18 @@ html, body {
 
 .animate-blink {
   animation: blink 1s step-end infinite;
+}
+
+/* ============================================================
+   Floating badge (used by SkillBadge + Contact bot)
+   ============================================================ */
+@keyframes float-badge {
+  0%, 100% { transform: translateY(0); }
+  50%      { transform: translateY(-6px); }
+}
+
+.animate-float-badge {
+  animation: float-badge 2.4s ease-in-out infinite;
 }
 
 /* ============================================================

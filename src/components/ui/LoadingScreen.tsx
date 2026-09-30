@@ -9,11 +9,11 @@ interface LoadingScreenProps {
 }
 
 const LOADING_MESSAGES = [
-  'Initializing neural pathways...',
-  `Loading ${portfolioData.name}...`,
-  'Calibrating the matrix...',
-  'Rendering deep space...',
-  'Almost there...',
+  'Establishing secure connection...',
+  `Loading ${portfolioData.shortName}'s terminal...`,
+  'Spawning agent nodes...',
+  'Routing green cables...',
+  'Decrypting portfolio... Almost in.',
 ];
 
 // Neural network node positions relative to SVG center

@@ -2,18 +2,14 @@ import { useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useStore } from '../../store/useStore';
 import { sounds } from '../../lib/sounds';
-import Shuffle from '../ui/Shuffle';
 import DecryptedText from '../ui/DecryptedText';
 import portfolioData from '../../config/portfolioData';
+import { scrollToSection } from '../../App';
 
 export function HeroSection() {
-  const setManideekshithAnimation = useStore((s) => s.setManideekshithAnimation);
   const [greetingVisible, setGreetingVisible] = useState(false);
 
   useEffect(() => {
-    // Wave on mount
-    setManideekshithAnimation('greeting');
-
     // Fade greeting in after 0.5s
     const greetingInTimer = setTimeout(() => {
       setGreetingVisible(true);
@@ -22,11 +18,11 @@ export function HeroSection() {
     return () => {
       clearTimeout(greetingInTimer);
     };
-  }, [setManideekshithAnimation]);
+  }, []);
 
   const handleScrollClick = () => {
     sounds.playClick();
-    document.getElementById('intro')?.scrollIntoView({ behavior: 'smooth' });
+    scrollToSection('intro');
   };
 
   return (
