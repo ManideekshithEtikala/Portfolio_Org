@@ -1,126 +1,43 @@
-import { useEffect, useCallback } from 'react';
-import Lenis from 'lenis';
-import { useProgress } from '@react-three/drei';
-import { useStore } from './store/useStore';
-import { LoadingScreen } from './components/ui/LoadingScreen';
-import { useScrollProgress } from './hooks/useScrollProgress';
-import { useMouseParallax } from './hooks/useMouseParallax';
-import { SceneCanvas } from './components/three/SceneCanvas';
-import { HudOverlay } from './components/ui/HudOverlay';
-import { PixelBlast } from './components/ui/PixelBlast';
-
-// Sections
+import { useState } from 'react';
+import { ArrowDownRight, ArrowUpRight, Braces, Cpu, Database, GitBranch } from 'lucide-react';
+import Navigation from './components/ui/Navigation';
+import Atmosphere from './components/ui/Atmosphere';
+import EngineeringSection from './components/sections/EngineeringSection';
 import HeroSection from './components/sections/HeroSection';
 import IntroSection from './components/sections/IntroSection';
 import WorkExperienceSection from './components/sections/WorkExperienceSection';
 import ProjectsSection from './components/sections/ProjectsSection';
 import FarewellSection from './components/sections/FarewellSection';
 import ContactSection from './components/sections/ContactSection';
-
-/**
- * Smoothly scrolls to a section by id, routing through Lenis when available.
- * Falls back to native scrollIntoView so nav still works during load.
- */
-export function scrollToSection(id: string) {
-  const el = document.getElementById(id);
-  if (!el) return;
-
-  const lenis = (window as any).__lenis as Lenis | undefined;
-  if (lenis) {
-    lenis.scrollTo(el, { offset: 0, duration: 1.6, easing: (t: number) => 1 - Math.pow(1 - t, 4) });
-  } else {
-    el.scrollIntoView({ behavior: 'smooth' });
-  }
-}
+import { usePortfolioMotion } from './hooks/usePortfolioMotion';
+export { scrollToSection } from './hooks/usePortfolioMotion';
 
 export default function App() {
-  const isLoading = useStore((s) => s.isLoading);
-  const loadingProgress = useStore((s) => s.loadingProgress);
-  const setLoading = useStore((s) => s.setLoading);
-  const setLoadingProgress = useStore((s) => s.setLoadingProgress);
-
-  // Start tracking scroll progress and mouse coordinates
-  useScrollProgress();
-  useMouseParallax();
-
-  // Lenis smooth scroll is now owned by <SceneCanvas> (LenisLoop) and driven
-  // by the canvas' single rAF loop — no competing animation loops, no jank.
-
-  // Get real Three.js asset loading progress
-  const { progress } = useProgress();
-
-  // Drive loading screen progress from real asset loading
-  useEffect(() => {
-    setLoadingProgress(Math.round(progress));
-  }, [progress, setLoadingProgress]);
-
-  // Safety net: if assets stall (cached, blocked, or already loaded before mount),
-  // still enable the ENTER button after a short grace period.
-  useEffect(() => {
-    if (progress === 0) {
-      const t = setTimeout(() => setLoadingProgress(100), 4000);
-      return () => clearTimeout(t);
-    }
-  }, [progress, setLoadingProgress]);
-
-  const handleLoadComplete = useCallback(() => {
-    setLoading(false);
-  }, [setLoading]);
-
+  const [paused, setPaused] = useState(false);
+  const [quality, setQuality] = useState<'auto' | 'high' | 'low'>('auto');
+  const { reducedMotion, progressRef } = usePortfolioMotion(paused);
   return (
-    <>
-      {/* 1. Full-screen neural Loading screen */}
-      {isLoading && (
-        <LoadingScreen
-          loadingProgress={loadingProgress}
-          onComplete={handleLoadComplete}
-        />
-      )}
-
-      {/* 2. Main interactive portfolio container */}
-      <div className="relative w-full noise-overlay">
-        {/* Interactive PixelBlast Background (fixed deep background layer) */}
-        <div className="fixed inset-0 w-screen h-screen z-0 bg-[#000000]">
-          <PixelBlast
-            variant="triangle"
-            pixelSize={4}
-            color="#2bcc16"
-            patternScale={4.75}
-            patternDensity={1}
-            pixelSizeJitter={1.9}
-            enableRipples
-            rippleSpeed={0.4}
-            rippleThickness={0.12}
-            rippleIntensityScale={1.5}
-            liquid={false}
-            liquidStrength={0.12}
-            liquidRadius={1.2}
-            liquidWobbleSpeed={5}
-            speed={0.5}
-            edgeFade={0.25}
-            transparent
-          />
-        </div>
-
-        {/* Background 3D Canvas (fixed layer) */}
-        <SceneCanvas className="w-full h-full" />
-
-        {/* Global Sci-Fi HUD Overlay */}
-        <HudOverlay />
-
-        {/* Scrollable HUD/Text Overlays */}
-        <main className="relative z-10 w-full pointer-events-none">
-          {/* We wrap individual sections so internal interactive elements have pointer-events-auto */}
-          <div className="pointer-events-none">
-            <HeroSection />
-            <IntroSection />
-            <WorkExperienceSection />
-            <ProjectsSection />
-            <FarewellSection />
-            <ContactSection />
-          </div>
-        </main>
-      </div>
-    </>
+    <div className={`portfolio ${paused || reducedMotion ? 'motion-paused' : ''}`}>
+      <Atmosphere />
+      <a className="skip-link" href="#main-content">Skip to content</a>
+      <div className="reading-progress" ref={progressRef} aria-hidden="true" />
+      <Navigation />
+      <main id="main-content" tabIndex={-1}>
+        <HeroSection paused={paused} reducedMotion={reducedMotion} quality={quality} onQualityChange={setQuality} onToggleMotion={() => setPaused((value) => !value)} />
+        <section id="impact" className="impact-section wrap" aria-label="Production results at Pulse Pharmaceuticals">
+          <div className="impact-context"><span className="eyebrow">REAL-WORLD IMPACT</span><p>Not vanity metrics.<br /><span>Production results at Pulse.</span></p><ArrowDownRight size={22} className="muted" /></div>
+          <div className="impact-stat"><div>81<span>%</span><ArrowDownRight /></div><p>Lower AI response latency</p><small>8.5s → 1.6s</small></div>
+          <div className="impact-stat"><div><span>~</span>98<span>%</span><ArrowDownRight /></div><p>Less inference cost</p><small>Smarter routing. Fewer tokens.</small></div>
+          <div className="impact-stat"><div>67<span>%</span><ArrowUpRight /></div><p>More system throughput</p><small>Parallel API architecture.</small></div>
+        </section>
+        <div className="stack-strip wrap" aria-label="Core technologies"><span className="mono muted">THE BUILDING BLOCKS</span><div><span><GitBranch />LangGraph</span><span><Cpu />LangChain</span><span><Braces />Next.js</span><span className="fastapi-icon">ϟ <b>FastAPI</b></span><span><Database />PostgreSQL</span><span className="pinecone-icon">⁙ <b>Pinecone</b></span></div></div>
+        <EngineeringSection paused={paused} reducedMotion={reducedMotion} quality={quality} onToggleMotion={() => setPaused((value) => !value)} />
+        <ProjectsSection />
+        <IntroSection />
+        <WorkExperienceSection />
+        <FarewellSection />
+        <ContactSection />
+      </main>
+    </div>
   );
 }

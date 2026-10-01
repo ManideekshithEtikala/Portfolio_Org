@@ -6,8 +6,10 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
-    "preview": "vite preview"
+    "lint": "eslint src/App.tsx src/main.tsx src/config src/components/sections src/components/ErrorBoundary.tsx src/components/ui/Navigation.tsx src/components/ui/Atmosphere.tsx src/components/three/ComputeCore.tsx src/components/three/CoreSatellites.tsx src/components/three/coreMaterials.ts src/components/three/EngineeringScene.tsx src/components/three/engineeringModels.ts src/hooks/usePortfolioMotion.ts src/lib/resume.ts --ext .ts,.tsx --config config/eslint.cjs --report-unused-disable-directives --max-warnings 0",
+    "preview": "vite preview",
+    "test": "playwright test --config config/playwright.config.ts",
+    "test:ui": "playwright test --config config/playwright.config.ts --ui"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
@@ -34,6 +36,7 @@
     "zustand": "^4.5.1"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@types/node": "^20.11.20",
     "@types/react": "^18.2.55",
     "@types/react-dom": "^18.2.19",

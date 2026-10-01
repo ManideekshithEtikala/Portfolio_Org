@@ -1,108 +1,67 @@
-import { useEffect, useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
-import { useStore } from '../../store/useStore';
-import { sounds } from '../../lib/sounds';
-import DecryptedText from '../ui/DecryptedText';
+import { Component, lazy, Suspense, useCallback, useState, type ReactNode } from 'react';
+import { ArrowDown, ArrowDownRight, ArrowUpRight, Cpu, Github, Linkedin, Pause, Play } from 'lucide-react';
 import portfolioData from '../../config/portfolioData';
-import { scrollToSection } from '../../App';
 
-export function HeroSection() {
-  const [greetingVisible, setGreetingVisible] = useState(false);
+const ComputeCore = lazy(() => import('../three/ComputeCore'));
+type Quality = 'auto' | 'high' | 'low';
 
-  useEffect(() => {
-    // Fade greeting in after 0.5s
-    const greetingInTimer = setTimeout(() => {
-      setGreetingVisible(true);
-    }, 500);
+function CoreFallback() {
+  return <div className="core-fallback" aria-hidden="true"><div className="fallback-orbit" /><div className="fallback-board"><Cpu strokeWidth={1} /><span>NEURAL ENGINE</span><small>ME / 01</small></div><div className="fallback-base" /></div>;
+}
 
-    return () => {
-      clearTimeout(greetingInTimer);
-    };
-  }, []);
+class SceneBoundary extends Component<{ children: ReactNode; onError: () => void }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch() { this.props.onError(); }
+  render() { return this.state.failed ? <CoreFallback /> : this.props.children; }
+}
 
-  const handleScrollClick = () => {
-    sounds.playClick();
-    scrollToSection('intro');
-  };
+interface HeroProps { paused: boolean; reducedMotion: boolean; quality: Quality; onQualityChange: (quality: Quality) => void; onToggleMotion: () => void }
+
+export default function HeroSection({ paused, reducedMotion, quality, onQualityChange, onToggleMotion }: HeroProps) {
+  const [ready, setReady] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const handleReady = useCallback(() => setReady(true), []);
+  const handleError = useCallback(() => setFailed(true), []);
 
   return (
-    <section
-      id="hero"
-      className="relative w-full h-screen min-h-screen flex flex-col justify-between items-center py-10 px-6 select-none pointer-events-none"
-    >
-      {/* Top-left: Watermark Logo */}
-      <div className="w-full max-w-7xl flex justify-start items-center z-10">
-        <span className="font-display text-xl tracking-widest text-white/30 uppercase font-bold">
-          {portfolioData.name.split(' ')[0].toUpperCase()} <span className="text-green-500/50">//</span> {portfolioData.title.toUpperCase()}
-        </span>
-      </div>
-
-      {/* Center greeting panel */}
-      <div className="flex flex-col items-center justify-center flex-grow z-10 w-full px-6 pointer-events-auto">
-        <AnimatePresence>
-          {greetingVisible && (
-            <motion.div
-              initial={{ y: 20, opacity: 0 }}
-              animate={{ y: 0, opacity: 1 }}
-              exit={{ y: -20, opacity: 0 }}
-              transition={{ duration: 0.8, ease: 'easeOut' }}
-              className="text-center space-y-4"
-            >
-              <DecryptedText
-                text="Hello Developers"
-                animateOn="mount"
-                revealDirection="center"
-                speed={30}
-                maxIterations={3}
-                className="font-display text-5xl md:text-7xl lg:text-8xl text-white tracking-widest leading-none font-bold uppercase drop-shadow-[0_0_20px_rgba(43,204,22,0.6)]"
-                encryptedClassName="font-display text-5xl md:text-7xl lg:text-8xl text-green-500 tracking-widest leading-none font-bold uppercase opacity-80"
-                parentClassName="block"
-              />
-              <motion.p
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 0.5 }}
-                transition={{ delay: 0.9, duration: 0.6 }}
-                className="font-mono text-xs md:text-sm text-green-400 mt-2 tracking-[0.25em] uppercase"
-              >
-                Welcome to my interactive 3D portfolio
-              </motion.p>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      {/* Bottom status indicator and scroll prompt */}
-      <div className="w-full flex flex-col items-center space-y-5 z-10">
-        {/* Pulsing Status Dot */}
-        <div className="flex items-center space-x-2.5 px-4 py-1.5 rounded-full border border-green-500/20 bg-green-950/10 backdrop-blur-md">
-          <span className="relative flex h-2 w-2">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-400 opacity-75"></span>
-            <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-          </span>
-          <span className="font-mono text-[9px] md:text-[10px] text-green-300/80 tracking-widest uppercase">
-            Available for opportunities
-          </span>
+    <section id="hero" className="hero-section wrap" aria-labelledby="hero-heading">
+      <div className="hero-topline"><span><span className="status-dot" /> OPEN TO FULL-TIME OPPORTUNITIES</span><span className="hero-location">BASED IN INDIA <span className="muted">/</span> BUILDING EVERYWHERE</span></div>
+      <div className="hero-grid">
+        <div className="hero-copy">
+          <p className="eyebrow"><span className="accent">//</span> AI ENGINEER & FULL-STACK DEVELOPER</p>
+          <h1 id="hero-heading">Intelligence.<br /><span>Engineered</span><br />for real life<span className="heading-dot">.</span></h1>
+          <p className="hero-intro">Hey, I’m <strong>Manideekshith Etikala.</strong></p>
+          <p className="hero-description">I turn language models into products people actually use.<br className="desktop-break" /> From the agent’s first thought to the last pixel on screen.</p>
+          <div className="hero-actions">
+            <a href="#projects" className="button button-primary">Explore my work <ArrowDownRight size={18} /></a>
+            <a href="#contact" className="button button-quiet">Let’s build something <ArrowUpRight size={17} /></a>
+          </div>
+          <div className="hero-socials"><span className="mono muted">FIND ME ON</span><a href={portfolioData.social.github} target="_blank" rel="noopener noreferrer"><Github size={15} /> GitHub <ArrowUpRight size={12} /></a><a href={portfolioData.social.linkedin} target="_blank" rel="noopener noreferrer"><Linkedin size={15} /> LinkedIn <ArrowUpRight size={12} /></a></div>
         </div>
-
-        {/* Scroll prompt */}
-        <div
-          onClick={handleScrollClick}
-          onMouseEnter={() => sounds.playHover()}
-          className="flex flex-col items-center space-y-2 cursor-pointer pointer-events-auto transition-transform hover:scale-105"
-        >
-          <span className="font-mono text-[9px] text-green-400/70 tracking-widest uppercase">
-            Scroll to explore
-          </span>
-          <motion.span
-            animate={{ y: [0, 5, 0] }}
-            transition={{ duration: 1.5, repeat: Infinity, ease: 'easeInOut' }}
-            className="text-green-500 font-bold text-sm"
-          >
-            ▼
-          </motion.span>
+        <div className="hero-visual">
+          <div className="visual-grid" aria-hidden="true" />
+          <div className="hero-orbit orbit-outer" aria-hidden="true" /><div className="hero-orbit orbit-inner" aria-hidden="true" />
+          <span className="hero-corner corner-tl" aria-hidden="true" /><span className="hero-corner corner-br" aria-hidden="true" />
+          <div className="visual-caption mono"><span className="crosshair">+</span> SYSTEM_01 <span className="muted">/ THE AI ENGINEERING LAB</span></div>
+          <div className="core-scene" role="img" aria-label="Interactive 3D AI lab: an exploded compute core with circuit boards, an orbiting neural network, and a floating vector memory module">
+            <SceneBoundary onError={handleError}>
+              <Suspense fallback={<CoreFallback />}>
+                {!failed ? <ComputeCore paused={paused || reducedMotion} quality={quality} onReady={handleReady} onError={handleError} /> : <CoreFallback />}
+              </Suspense>
+            </SceneBoundary>
+          </div>
+          <div className="core-label label-top"><span>01 / NEURAL NETWORK</span><small>STATEFUL AGENT SYSTEMS</small><i /></div>
+          <div className="core-label label-bottom"><i /><span>02 / VECTOR MEMORY</span><small>CONTEXT THAT PERSISTS</small></div>
+          <span className="core-interaction-hint mono">MOVE TO EXPLORE <span>↗</span> SCROLL TO DECONSTRUCT</span>
+          <div className="core-bottom"><span className="mono"><span className="status-dot" />{failed ? 'STATIC PREVIEW' : ready ? 'REAL-TIME RENDER' : 'INITIALIZING CORE'}</span><span className="mono muted">WEBGL / R3F</span></div>
+          <div className="visual-controls">
+            <button className="motion-button" onClick={onToggleMotion} aria-pressed={paused} disabled={reducedMotion} aria-label={reducedMotion ? 'Reduced motion enabled by your device' : paused ? 'Enable animations' : 'Pause animations'}>{paused || reducedMotion ? <Play size={12} /> : <Pause size={12} />} {reducedMotion ? 'Reduced motion' : paused ? 'Motion off' : 'Motion on'}</button>
+            <label className="quality-select">Graphics <select aria-label="Graphics quality" value={quality} onChange={(event) => onQualityChange(event.target.value as Quality)}><option value="auto">Auto</option><option value="high">High</option><option value="low">Eco</option></select></label>
+          </div>
         </div>
       </div>
+      <div className="hero-bottom"><p className="mono"><span className="accent">↳</span> NOT JUST PROTOTYPES. <span className="muted">PRODUCTION.</span></p><a href="#engineering" className="scroll-cue mono"><span className="scroll-mouse" aria-hidden="true"><i /></span>SCROLL INTO THE SYSTEM <ArrowDown size={14} /></a></div>
     </section>
   );
 }
-export default HeroSection;

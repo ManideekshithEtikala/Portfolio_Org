@@ -3,138 +3,24 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-
-    <!-- Primary SEO Meta Tags -->
-    <title>AI Engineer Portfolio | Mani Deekshith</title>
-    <meta name="title" content="AI Engineer Portfolio | Mani Deekshith" />
-    <meta
-      name="description"
-      content="Mani Deekshith is a passionate AI Engineer specializing in machine learning, deep learning, LLMs, and full-stack development. Explore projects, experience, and expertise in a stunning 3D interactive portfolio."
-    />
-    <meta
-      name="keywords"
-      content="AI Engineer, Machine Learning, Deep Learning, LLM, LangChain, PyTorch, Python, FastAPI, React, TypeScript, AWS, Docker, Portfolio"
-    />
-    <meta name="author" content="Mani Deekshith" />
-    <meta name="robots" content="index, follow" />
-
-    <!-- Open Graph / Facebook -->
+    <title>Manideekshith Etikala — AI Engineer & Full-Stack Developer</title>
+    <meta name="description" content="I turn language models into products people actually use. Explore Manideekshith Etikala’s production AI platforms, RAG pipelines, multi-agent systems, and full-stack work." />
+    <meta name="author" content="Manideekshith Etikala" />
+    <meta name="theme-color" content="#090c0b" />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content="https://manideekshith.dev/" />
-    <meta property="og:title" content="AI Engineer Portfolio | Mani Deekshith" />
-    <meta
-      property="og:description"
-      content="Mani Deekshith is a passionate AI Engineer specializing in machine learning, deep learning, LLMs, and full-stack development. Explore projects, experience, and expertise in a stunning 3D interactive portfolio."
-    />
-    <meta property="og:image" content="/og-image.png" />
-    <meta property="og:site_name" content="Mani Deekshith AI Portfolio" />
-    <meta property="og:locale" content="en_US" />
-
-    <!-- Twitter Card -->
-    <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:url" content="https://manideekshith.dev/" />
-    <meta name="twitter:title" content="AI Engineer Portfolio | Mani Deekshith" />
-    <meta
-      name="twitter:description"
-      content="Mani Deekshith is a passionate AI Engineer specializing in machine learning, deep learning, LLMs, and full-stack development."
-    />
-    <meta name="twitter:image" content="/og-image.png" />
-    <meta name="twitter:creator" content="@manideekshith" />
-
-    <!-- Canonical -->
-    <link rel="canonical" href="https://manideekshith.dev/" />
-
-    <!-- Favicon -->
+    <meta property="og:title" content="Manideekshith Etikala — Intelligence, engineered for real life." />
+    <meta property="og:description" content="AI Engineer & Full-Stack Developer. Production agents, RAG pipelines, and products—from the first thought to the last pixel." />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="Manideekshith Etikala — AI Engineer & Full-Stack Developer" />
+    <meta name="twitter:description" content="Building useful AI, end to end. Explore my projects, experience, and engineering approach." />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-
-    <!-- Google Fonts -->
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,300;1,9..40,400&family=JetBrains+Mono:wght@300;400;500;700&display=swap"
-      rel="stylesheet"
-    />
-
-    <!-- Theme color -->
-    <meta name="theme-color" content="#000008" />
-
-    <!-- Background immediately to prevent flash -->
-    <style>
-      html,
-      body {
-        margin: 0;
-        padding: 0;
-        background-color: #000008;
-        color: #e8eaf6;
-      }
-      #root {
-        min-height: 100vh;
-      }
-    </style>
+    <link rel="preload" href="/fonts/space-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossorigin />
+    <style>html,body{margin:0;background:#090c0b;color:#ecefe8}#root{min-height:100vh}</style>
   </head>
   <body>
     <div id="root"></div>
-    <script>
-      // Global error tracker to show overlay on mobile/desktop browsers directly
-      window.addEventListener('error', function(event) {
-        var errContainer = document.getElementById('error-overlay');
-        if (!errContainer) {
-          errContainer = document.createElement('div');
-          errContainer.id = 'error-overlay';
-          errContainer.style.position = 'fixed';
-          errContainer.style.top = '0';
-          errContainer.style.left = '0';
-          errContainer.style.width = '100vw';
-          errContainer.style.height = '100vh';
-          errContainer.style.backgroundColor = 'rgba(26, 0, 0, 0.95)';
-          errContainer.style.color = '#ffdddd';
-          errContainer.style.padding = '24px';
-          errContainer.style.boxSizing = 'border-box';
-          errContainer.style.zIndex = '9999999';
-          errContainer.style.fontFamily = 'monospace';
-          errContainer.style.fontSize = '12px';
-          errContainer.style.whiteSpace = 'pre-wrap';
-          errContainer.style.overflow = 'auto';
-          errContainer.style.border = '4px solid #ff3333';
-          document.body.appendChild(errContainer);
-        }
-        var msg = '❌ Uncaught Global Error: ' + event.message + '\nFile: ' + event.filename + ':' + event.lineno + ':' + event.colno + '\n\n';
-        if (event.error && event.error.stack) {
-          msg += 'Stack:\n' + event.error.stack;
-        }
-        errContainer.innerText = msg;
-      });
-
-      window.addEventListener('unhandledrejection', function(event) {
-        var errContainer = document.getElementById('error-overlay');
-        if (!errContainer) {
-          errContainer = document.createElement('div');
-          errContainer.id = 'error-overlay';
-          errContainer.style.position = 'fixed';
-          errContainer.style.top = '0';
-          errContainer.style.left = '0';
-          errContainer.style.width = '100vw';
-          errContainer.style.height = '100vh';
-          errContainer.style.backgroundColor = 'rgba(26, 0, 0, 0.95)';
-          errContainer.style.color = '#ffdddd';
-          errContainer.style.padding = '24px';
-          errContainer.style.boxSizing = 'border-box';
-          errContainer.style.zIndex = '9999999';
-          errContainer.style.fontFamily = 'monospace';
-          errContainer.style.fontSize = '12px';
-          errContainer.style.whiteSpace = 'pre-wrap';
-          errContainer.style.overflow = 'auto';
-          errContainer.style.border = '4px solid #ff3333';
-          document.body.appendChild(errContainer);
-        }
-        var msg = '❌ Unhandled Promise Rejection:\nReason: ' + event.reason + '\n\n';
-        if (event.reason && event.reason.stack) {
-          msg += 'Stack:\n' + event.reason.stack;
-        }
-        errContainer.innerText = msg;
-      });
-    </script>
+    <noscript><main style="padding:48px;font-family:sans-serif;max-width:700px"><h1>Manideekshith Etikala</h1><p>AI Engineer & Full-Stack Developer building production RAG pipelines, multi-agent systems, and full-stack products.</p><p>Please enable JavaScript to explore this interactive portfolio.</p><a style="color:#b3e8bd" href="mailto:manideekshithwork@gmail.com">manideekshithwork@gmail.com</a></main></noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>
